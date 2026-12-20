@@ -13,9 +13,18 @@ from utils.timeline_builder import build_timeline
 from utils.clue_correlator import correlate_evidence
 from utils.contradiction_hunter import find_potential_contradictions
 
+
+# --------------------------------------------------
+# FLASK CONFIGURATION
+# --------------------------------------------------
+
 app = Flask(__name__)
 app.template_folder = "templates"
-app.secret_key = "nyaydrishti-development-key"
+
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "nyaydrishti-local-development"
+)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -29,13 +38,9 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 ALLOWED_EXTENSIONS = {"pdf", "txt", "docx"}
 
 
-def allowed_file(filename):
-
-    return (
-        "." in filename
-        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
-    )
-
+# --------------------------------------------------
+# DATABASE
+# --------------------------------------------------
 
 def get_db():
 
@@ -51,11 +56,31 @@ def get_db():
 create_database()
 
 
+# --------------------------------------------------
+# FILE VALIDATION
+# --------------------------------------------------
+
+def allowed_file(filename):
+
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
+
+
+# --------------------------------------------------
+# HOME PAGE
+# --------------------------------------------------
+
 @app.route("/")
 def home():
 
     return render_template("index.html")
 
+
+# --------------------------------------------------
+# DASHBOARD
+# --------------------------------------------------
 
 @app.route("/dashboard")
 def dashboard():
@@ -77,7 +102,10 @@ def dashboard():
     correlation_results = correlate_evidence(evidence_records)
     total_connections = len(correlation_results)
 
-    contradiction_results = find_potential_contradictions(evidence_records)
+    contradiction_results = find_potential_contradictions(
+        evidence_records
+    )
+
     total_conflicts = len(contradiction_results)
 
     return render_template(
@@ -88,7 +116,42 @@ def dashboard():
         total_conflicts=total_conflicts
     )
 
+
+# --------------------------------------------------
+# DOCUMENT ANALYSIS
+# --------------------------------------------------
+
 @app.route("/analysis/<evidence_id>")
+def analysis(evidence_id):
+
+    conn = get_db()
+
+    evidence = conn.execute(
+        "SELECT * FROM evidence WHERE evidence_id = ?",
+        (evidence_id,)
+    ).fetchone()
+
+    conn.close()
+
+    if evidence is None:
+
+        flash("Evidence not found.")
+        return redirect(url_for("dashboard"))
+
+    extracted_text = evidence["extracted_text"] or ""
+
+    analysis_result = analyze_document(extracted_text)
+
+    return render_template(
+        "analysis.html",
+        evidence=evidence,
+        analysis=analysis_result
+    )
+
+
+# --------------------------------------------------
+# TIMELINE RECONSTRUCTION
+# --------------------------------------------------
 
 @app.route("/timeline/<evidence_id>")
 def timeline(evidence_id):
@@ -103,6 +166,7 @@ def timeline(evidence_id):
     conn.close()
 
     if evidence is None:
+
         flash("Evidence not found.")
         return redirect(url_for("dashboard"))
 
@@ -116,31 +180,10 @@ def timeline(evidence_id):
         events=timeline_events
     )
 
-def analysis(evidence_id):
 
-    conn = get_db()
-
-    evidence = conn.execute(
-        "SELECT * FROM evidence WHERE evidence_id = ?",
-        (evidence_id,)
-    ).fetchone()
-
-    conn.close()
-
-    if evidence is None:
-        flash("Evidence not found.")
-        return redirect(url_for("dashboard"))
-
-    extracted_text = evidence["extracted_text"] or ""
-
-    analysis_result = analyze_document(extracted_text)
-
-    return render_template(
-        "analysis.html",
-        evidence=evidence,
-        analysis=analysis_result
-    )
-
+# --------------------------------------------------
+# EVIDENCE UPLOAD
+# --------------------------------------------------
 
 @app.route("/upload", methods=["GET", "POST"])
 def upload():
@@ -177,24 +220,42 @@ def upload():
 
         file.save(file_path)
 
-        # Calculate SHA-256 hash
-        file_hash = calculate_hash(file_path)
+        try:
 
-        # Extract text from uploaded evidence
-        extracted_text = extract_text(file_path)
-        conn = get_db()
+            # Calculate SHA-256 hash
+            file_hash = calculate_hash(file_path)
 
-        conn.execute(
-    """
-    INSERT INTO evidence
-    (evidence_id, filename, stored_filename, file_hash, extracted_text)
-    VALUES (?, ?, ?, ?, ?)
-    """,
-    (evidence_id, original_name, stored_filename, file_hash, extracted_text)
-)
+            # Extract document text
+            extracted_text = extract_text(file_path)
 
-        conn.commit()
-        conn.close()
+            conn = get_db()
+
+            conn.execute(
+                """
+                INSERT INTO evidence
+                (evidence_id, filename, stored_filename,
+                 file_hash, extracted_text)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    evidence_id,
+                    original_name,
+                    stored_filename,
+                    file_hash,
+                    extracted_text
+                )
+            )
+
+            conn.commit()
+            conn.close()
+
+        except Exception:
+
+            if os.path.isfile(file_path):
+                os.remove(file_path)
+
+            flash("An error occurred while processing the evidence.")
+            return redirect(url_for("upload"))
 
         flash("Evidence uploaded successfully!")
 
@@ -202,6 +263,10 @@ def upload():
 
     return render_template("evidence.html")
 
+
+# --------------------------------------------------
+# EVIDENCE INTEGRITY VERIFICATION
+# --------------------------------------------------
 
 @app.route("/verify/<evidence_id>", methods=["POST"])
 def verify(evidence_id):
@@ -242,6 +307,11 @@ def verify(evidence_id):
 
     return redirect(url_for("dashboard"))
 
+
+# --------------------------------------------------
+# DELETE EVIDENCE
+# --------------------------------------------------
+
 @app.route("/delete/<evidence_id>", methods=["POST"])
 def delete_evidence(evidence_id):
 
@@ -253,7 +323,9 @@ def delete_evidence(evidence_id):
     ).fetchone()
 
     if record is None:
+
         conn.close()
+
         flash("Evidence not found.")
         return redirect(url_for("dashboard"))
 
@@ -262,11 +334,11 @@ def delete_evidence(evidence_id):
         record["stored_filename"]
     )
 
-    # Delete the physical file
+    # Delete physical file
     if os.path.isfile(file_path):
         os.remove(file_path)
 
-    # Delete its database record
+    # Delete database record
     conn.execute(
         "DELETE FROM evidence WHERE evidence_id = ?",
         (evidence_id,)
@@ -278,6 +350,12 @@ def delete_evidence(evidence_id):
     flash("Evidence successfully deleted.")
 
     return redirect(url_for("dashboard"))
+
+
+# --------------------------------------------------
+# EVIDENCE CORRELATION
+# --------------------------------------------------
+
 @app.route("/correlate")
 def correlate():
 
@@ -296,6 +374,11 @@ def correlate():
         results=results
     )
 
+
+# --------------------------------------------------
+# CONTRADICTION HUNTER
+# --------------------------------------------------
+
 @app.route("/contradictions")
 def contradictions():
 
@@ -307,13 +390,19 @@ def contradictions():
 
     conn.close()
 
-    findings = find_potential_contradictions(evidence_records)
+    findings = find_potential_contradictions(
+        evidence_records
+    )
 
     return render_template(
         "contradictions.html",
         findings=findings
     )
 
+
+# --------------------------------------------------
+# FORENSIC QUERY
+# --------------------------------------------------
 
 @app.route("/forensic-query", methods=["GET", "POST"])
 def forensic_query():
@@ -323,7 +412,9 @@ def forensic_query():
 
     if request.method == "POST":
 
-        question = request.form.get("question", "").strip().lower()
+        question = request.form.get(
+            "question", ""
+        ).strip().lower()
 
         conn = get_db()
 
@@ -352,7 +443,10 @@ def forensic_query():
 
                 if (
                     sentence
-                    and any(keyword in sentence.lower() for keyword in keywords)
+                    and any(
+                        keyword in sentence.lower()
+                        for keyword in keywords
+                    )
                     and not sentence.lower().startswith((
                         "case id",
                         "case overview",
@@ -367,9 +461,11 @@ def forensic_query():
                     evidence_id = record["evidence_id"]
 
                     if evidence_id not in grouped_results:
+
                         grouped_results[evidence_id] = []
 
                     if sentence not in grouped_results[evidence_id]:
+
                         grouped_results[evidence_id].append(sentence)
 
         results = [
@@ -385,6 +481,16 @@ def forensic_query():
         question=question,
         results=results
     )
+
+
+# --------------------------------------------------
+# FLASK STARTUP
+# --------------------------------------------------
+
 if __name__ == "__main__":
 
-    app.run(debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
+    )
