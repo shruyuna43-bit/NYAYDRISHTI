@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Evidence Timeline | NYAYDRISHTI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <h1>NYAYDRISHTI</h1>
+    <p class="tagline">DIGITAL FORENSIC TIMELINE</p>
+    <hr>
+
+    <div class="card">
+        <h2>Evidence Information</h2>
+        <div class="card">
+    <h2>FULL EXTRACTED EVIDENCE TEXT</h2>
+
+    <pre style="
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #d6deea;
+        line-height: 1.8;
+        font-family: inherit;
+    ">{{ evidence.extracted_text or 'No text was extracted from this document.' }}</pre>
+</div>
+        <p><strong>Evidence ID:</strong> {{ evidence.evidence_id }}</p>
+        <p><strong>Filename:</strong> {{ evidence.filename }}</p>
+    </div>
+
+    <div class="card">
+        <h2>Reconstructed Events</h2>
+
+        {% if events %}
+            {% for event in events %}
+                <div class="card">
+                    <p><strong>Date:</strong> {{ event.date }}</p>
+                    <p><strong>Time:</strong> {{ event.time }}</p>
+                    <p><strong>Event:</strong> {{ event.event }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No timestamped events were identified in this document.</p>
+        {% endif %}
+    </div>
+
+    <a href="/dashboard">← BACK TO DASHBOARD</a>
+
+</body>
+</html>

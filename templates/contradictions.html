@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contradiction Hunter | NYAYDRISHTI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <h1>NYAYDRISHTI</h1>
+    <p class="tagline">POTENTIAL TIMESTAMP CONFLICT ANALYSIS</p>
+    <hr>
+
+    <div class="card">
+        <h2>Contradiction Hunter</h2>
+        <p>Review timestamped statements from different evidence documents.</p>
+    </div>
+
+    {% if findings %}
+
+        {% for item in findings %}
+
+        <div class="card">
+
+            <h3>Potential Timestamp Conflict</h3>
+
+            <p><strong>Evidence A:</strong> {{ item.evidence_a }}</p>
+            <p><strong>Evidence B:</strong> {{ item.evidence_b }}</p>
+            <p><strong>Matching Timestamp:</strong> {{ item.time }}</p>
+
+            <hr>
+
+            <h3>Statement from Evidence A</h3>
+            <p>{{ item.statement_a }}</p>
+
+            <h3>Statement from Evidence B</h3>
+            <p>{{ item.statement_b }}</p>
+
+            <p style="color: #ffb547;">
+                REVIEW REQUIRED: A matching timestamp does not
+                necessarily mean the statements contradict each other.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="card">
+            <h2>No Potential Conflicts Found</h2>
+            <p>No matching timestamps were identified across the uploaded evidence.</p>
+        </div>
+
+    {% endif %}
+
+    <div class="card">
+        <h3>Investigation Disclaimer</h3>
+        <p>These are automated review flags, not confirmed contradictions.
+        Investigators must examine the original records and their context.</p>
+    </div>
+
+    <a href="/dashboard">← BACK TO DASHBOARD</a>
+
+</body>
+</html>

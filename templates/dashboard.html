@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Investigation Dashboard | NYAYDRISHTI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <h1>NYAYDRISHTI</h1>
+
+    <p class="tagline">
+        DIGITAL FORENSIC INVESTIGATION COMMAND CENTRE
+    </p>
+
+    <hr>
+
+    <h2>INVESTIGATION OVERVIEW</h2>
+
+    <!-- INVESTIGATION SUMMARY CARDS -->
+<div class="card">
+
+    <h2>INVESTIGATION STATISTICS</h2>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+        <div class="card" style="flex: 1; min-width: 180px;">
+            <h3>TOTAL EVIDENCE DOCUMENTS</h3>
+            <h1>{{ total_evidence }}</h1>
+            <p>Registered Documents</p>
+        </div>
+
+        <div class="card" style="flex: 1; min-width: 180px;">
+            <h3>POTENTIAL EVIDENCE CONNECTIONS</h3>
+            <h1>{{ total_connections }}</h1>
+            <p>Evidence Relationships</p>
+        </div>
+
+        <div class="card" style="flex: 1; min-width: 180px;">
+            <h3>POTENTIAL CONFLICTS</h3>
+            <h1>{{ total_conflicts }}</h1>
+            <p>Flagged for Investigator Review</p>
+        </div>
+
+    </div>
+
+</div>
+
+    <div class="card">
+        <h3>Evidence Management System</h3>
+
+        <p>
+            Centralised digital evidence repository for secure storage,
+            integrity verification and investigation.
+        </p>
+
+        <a href="/upload">
+            <button type="button">+ UPLOAD NEW EVIDENCE</button>
+        </a>
+    </div>
+    <div class="card">
+    <h2>AI-ASSISTED INVESTIGATION</h2>
+    <p>Identify shared keywords and potential connections across registered evidence documents.</p>
+
+    <a href="/correlate">
+        <button type="button">ANALYZE EVIDENCE CONNECTIONS →</button>
+    </a>
+</div>
+
+<div class="card">
+    <h2>CONTRADICTION HUNTER</h2>
+
+    <p>Identify matching timestamps across evidence documents and flag statements for investigator review.</p>
+
+    <a href="/contradictions">
+        <button type="button">FIND POTENTIAL CONFLICTS →</button>
+    </a>
+</div>
+
+<div class="card">
+
+    <h2>FORENSIC QUERY</h2>
+
+    <p>
+        Search across registered digital evidence
+        using natural-language questions.
+    </p>
+
+    <a href="/forensic-query">
+        <button type="button">
+            OPEN FORENSIC QUERY →
+        </button>
+    </a>
+
+</div>
+
+    <h2>REGISTERED DIGITAL EVIDENCE</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+
+        <table>
+
+            <tr>
+                <th>Evidence ID</th>
+                <th>Filename</th>
+                <th>SHA-256 HASH</th>
+                <th>Upload Date</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for item in evidence %}
+
+            <tr>
+
+                <td>{{ item.evidence_id }}</td>
+
+                <td>{{ item.filename }}</td>
+
+                <td>
+                    {{ item.file_hash[:18] }}...
+                </td>
+
+                <td>
+                    {{ item.upload_date }}
+                </td>
+
+                <td>
+
+                    <!-- VERIFY FORM -->
+                    <form action="/verify/{{ item.evidence_id }}"
+                          method="POST">
+
+                        <button type="submit">
+                            VERIFY
+                        </button>
+
+                    </form>
+
+                    <!-- DELETE FORM -->
+                    <form action="/delete/{{ item.evidence_id }}"
+                          method="POST"
+                          onsubmit="return confirm('Are you sure you want to delete this evidence?');">
+
+                        <button type="submit"
+                                style="background:#dc3545;">
+
+                            DELETE
+
+                        </button>
+
+                    </form>
+
+                    <!-- VIEW ANALYSIS FORM -->
+                    <form action="/analysis/{{ item.evidence_id }}"
+                          method="GET">
+
+                        <button type="submit">
+
+                            VIEW ANALYSIS
+
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="5">
+                    No evidence registered yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <a href="/">
+        ← BACK TO HOME
+    </a>
+
+</body>
+</html>

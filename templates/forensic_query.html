@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ForensicQuery | NYAYDRISHTI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<h1>NYAYDRISHTI</h1>
+
+<p class="tagline">AI-POWERED FORENSIC QUERY SYSTEM</p>
+
+<hr>
+
+<div class="card">
+
+    <h2>ASK YOUR EVIDENCE</h2>
+
+    <form method="POST" action="/forensic-query">
+
+        <input
+            type="text"
+            name="question"
+            placeholder="Ask about devices, timestamps, files..."
+            required
+            style="width:100%; padding:15px;"
+        >
+
+        <button type="submit">SEARCH EVIDENCE →</button>
+
+    </form>
+
+</div>
+
+{% if question %}
+
+<div class="card">
+
+    <h2>QUERY RESULTS</h2>
+
+    <p><strong>Your Question:</strong> {{ question }}</p>
+
+    {% if results %}
+
+        {% for result in results %}
+
+<div class="card">
+
+    <h3>Evidence ID: {{ result.evidence_id }}</h3>
+
+    <h4>Matching Evidence Statements</h4>
+
+    {% for sentence in result.sentences %}
+
+        <p>{{ loop.index }}. {{ sentence }}</p>
+
+    {% endfor %}
+
+</div>
+
+{% endfor %}
+
+    {% else %}
+
+        <p>No matching evidence found.</p>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+<a href="/dashboard">← BACK TO DASHBOARD</a>
+
+</body>
+</html>

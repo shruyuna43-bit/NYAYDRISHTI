@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+evidence.db
+uploads/
+.env
+.DS_Store

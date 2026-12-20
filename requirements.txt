@@ -1,0 +1,5 @@
+Flask
+Werkzeug
+PyMuPDF
+python-docx
+gunicorn

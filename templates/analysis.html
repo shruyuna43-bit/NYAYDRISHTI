@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Evidence Text | NYAYDRISHTI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <h1>NYAYDRISHTI</h1>
+
+    <p class="tagline">DIGITAL EVIDENCE VIEWER</p>
+
+    <hr>
+
+    <div class="card">
+
+        <h2>UPLOADED EVIDENCE</h2>
+
+        <p>
+            <strong>Evidence ID:</strong>
+            {{ evidence.evidence_id }}
+        </p>
+
+        <p>
+            <strong>Filename:</strong>
+            {{ evidence.filename }}
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>EXTRACTED DOCUMENT TEXT</h2>
+
+        <pre style="
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #d6deea;
+            line-height: 1.8;
+            font-family: inherit;
+        ">{{ evidence.extracted_text or 'No text was extracted from this file.' }}</pre>
+
+    </div>
+
+    <a href="/dashboard">
+        ← BACK TO DASHBOARD
+    </a>
+
+</body>
+</html>

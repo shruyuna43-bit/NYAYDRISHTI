@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #080f1c;
+    color: #e8edf5;
+    min-height: 100vh;
+    padding: 35px;
+}
+
+/* Main headings */
+
+h1 {
+    color: #39d5ff;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+h2 {
+    color: #f1f5f9;
+    margin: 25px 0 15px;
+}
+
+h3 {
+    color: #39d5ff;
+}
+
+/* Paragraphs */
+
+p {
+    color: #aab7c8;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+/* Navigation links */
+
+a {
+    color: #39d5ff;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #ffffff;
+}
+
+/* Buttons */
+
+button {
+    background: linear-gradient(135deg, #087da8, #13b8d9);
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 10px 5px 10px 0;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #e34b55;
+    transform: translateY(-2px);
+}
+
+/* Dashboard panels */
+
+.card {
+    background: #111d30;
+    border: 1px solid #263b55;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* Tables */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #111d30;
+    margin-top: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th {
+    background: #172b43;
+    color: #39d5ff;
+    padding: 16px;
+    text-align: left;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #263b55;
+    color: #d6deea;
+    overflow-wrap: anywhere;
+}
+
+tr:hover {
+    background: #1a2b40;
+}
+
+/* File upload */
+
+input[type="file"] {
+    background: #111d30;
+    color: white;
+    border: 1px solid #34516e;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+    max-width: 100%;
+}
+
+/* Alerts */
+
+.flash-message {
+    background: #26364b;
+    border-left: 4px solid #39d5ff;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+
+/* Horizontal divider */
+
+hr {
+    border: 0;
+    border-top: 1px solid #263b55;
+    margin: 25px 0;
+}
+
+/* Main landing page */
+
+.hero {
+    max-width: 900px;
+    margin: 100px auto;
+    text-align: center;
+    padding: 55px 30px;
+    background: linear-gradient(145deg, #111d30, #0b1728);
+    border: 1px solid #29435e;
+    border-radius: 18px;
+}
+
+.hero h1 {
+    font-size: 55px;
+}
+
+.hero p {
+    font-size: 17px;
+    margin: 20px 0;
+}
+
+.tagline {
+    color: #ffb547;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 700;
+}

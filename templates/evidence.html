@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Evidence Upload | NYAYDRISHTI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<h1>NYAYDRISHTI</h1>
+
+<p class="tagline">DIGITAL EVIDENCE ACQUISITION CENTRE</p>
+
+<hr>
+
+<div class="card">
+
+    <h2>🔍 REGISTER DIGITAL EVIDENCE</h2>
+
+    <p>
+        Upload digital documents to the secure evidence repository.
+        Each uploaded file receives a unique identification number
+        and SHA-256 integrity hash.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+
+        <h3>SELECT EVIDENCE FILE</h3>
+
+        <input
+            type="file"
+            name="file"
+            accept=".pdf,.txt,.docx"
+            required
+        >
+
+        <p>Supported formats: PDF, TXT, DOCX</p>
+        <p>Maximum file size: 10 MB</p>
+
+        <button type="submit">
+            🔐 REGISTER EVIDENCE
+        </button>
+
+    </form>
+
+</div>
+
+<a href="/dashboard">← RETURN TO INVESTIGATION DASHBOARD</a>
+
+</body>
+</html>
